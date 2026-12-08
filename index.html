@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Home Budgets — FL &amp; NY</title>
+<meta name="description" content="Budget for the Florida and New York homes — how much to deposit each month to cover every bill.">
+<meta name="theme-color" content="#0e1512">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home Budgets">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<style>
+:root{
+  --bg:#0e1512; --card:#1b2420; --card2:#242f2a; --line:#2e3d36;
+  --txt:#eef4f1; --dim:#9db3a8; --teal:#5fd0b6; --teal-dark:#07332a;
+  --hero:#5fd0b6; --bad:#ff9c9c; --warn:#ffc46b; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;padding-bottom:110px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 16px;background:var(--card2);color:var(--txt)}
+button.primary{background:var(--teal);color:var(--teal-dark);font-weight:800}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.danger{background:#4a1d1d;color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b100e;color:var(--txt)}
+label{display:block;font-size:.85rem;color:var(--dim);margin:14px 0 6px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;font-weight:900;letter-spacing:.2px}
+h2{font-size:1.05rem;margin:22px 0 10px}
+.dim{color:var(--dim)} .small{font-size:.85rem}
+/* ---------- header / toggle ---------- */
+.topbar{max-width:560px;margin:0 auto;padding:18px 16px 0;display:flex;align-items:center;gap:10px}
+.topbar .grow{flex:1}
+.lockbtn{padding:9px 13px;font-size:.85rem}
+.toggle{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin:14px 16px 0;max-width:528px}
+@media(min-width:560px){.toggle{margin-left:auto;margin-right:auto}}
+.toggle button{flex:1;border-radius:999px;background:transparent;color:var(--dim);font-weight:800;padding:11px}
+.toggle button.on{background:var(--teal);color:var(--teal-dark)}
+.acctline{max-width:560px;margin:8px auto 0;padding:0 16px;color:var(--dim);font-size:.85rem}
+/* ---------- hero ---------- */
+.hero{background:var(--hero);color:var(--teal-dark);border-radius:22px;padding:20px;margin-top:14px}
+.hero .lbl{font-size:.85rem;font-weight:700;opacity:.85}
+.hero .amt{font-size:clamp(2.4rem,13vw,3.6rem);font-weight:900;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+.hero .rowline{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(7,51,42,.18);font-size:.95rem}
+.hero .rowline:last-child{border-bottom:none}
+.hero .rowline b{white-space:nowrap}
+.hero .hint{font-size:.8rem;margin-top:10px;opacity:.8}
+/* ---------- stat boxes (numbers must stay on ONE line) ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 8px;text-align:center;min-width:0}
+.stat .k{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;line-height:1.35}
+.stat .v{font-size:clamp(.82rem,4.6vw,1.25rem);font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin-top:6px}
+.foot-note{color:var(--dim);font-size:.78rem;margin-top:8px}
+.btnrow{display:flex;gap:10px;margin-top:14px}
+.btnrow button{flex:1;font-weight:700}
+/* ---------- cards / lists ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none;padding-bottom:2px}
+.item .nm{font-weight:700;font-size:1rem;text-align:left;background:none;padding:0;color:var(--txt)}
+.item .meta{color:var(--dim);font-size:.82rem;margin-top:2px}
+.item .amt{text-align:right;font-weight:800;white-space:nowrap}
+.item .amt .per{color:var(--dim);font-weight:600;font-size:.8rem;display:block}
+.item.paused{opacity:.5}
+.item .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.item .acts button{padding:7px 12px;font-size:.82rem;border-radius:999px}
+.pill{display:inline-block;padding:6px 13px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--card2);color:var(--dim);white-space:nowrap}
+.pill.on{background:var(--teal);color:var(--teal-dark)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.addbtn{width:100%;margin-top:12px;font-weight:800}
+.secthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.secthead .tot{color:var(--dim);font-size:.85rem;white-space:nowrap}
+/* ---------- outlook ---------- */
+.obar{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.9rem}
+.obar .m{width:34px;color:var(--dim);flex:none}
+.obar .track{flex:1;height:12px;background:#0b100e;border-radius:999px;overflow:hidden}
+.obar .fill{height:100%;background:var(--teal);border-radius:999px}
+.obar .a{width:92px;text-align:right;font-weight:700;white-space:nowrap;flex:none}
+/* ---------- sheets / forms ---------- */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 18px 30px}
+.sheet h3{font-size:1.1rem;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formbtns{display:flex;gap:10px;margin-top:20px}
+.formbtns button{flex:1}
+/* ---------- PIN lock ---------- */
+#lockScreen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#lockScreen[hidden]{display:none}
+#lockScreen .house{font-size:3rem;line-height:1}
+#lockScreen h1{margin-top:12px;text-align:center}
+#lockScreen .sub{color:var(--dim);text-align:center;margin-top:8px;min-height:1.4em;font-size:.95rem}
+#lockScreen .sub.err{color:var(--bad)}
+.dots{display:flex;gap:16px;margin:26px 0 8px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--teal);display:block}
+.dots i.filled{background:var(--teal)}
+.keypad{display:grid;grid-template-columns:repeat(3,84px);gap:12px;margin-top:18px}
+.keypad button{height:64px;font-size:1.5rem;font-weight:700;border-radius:50%;background:var(--card);border:1px solid var(--line);padding:0}
+.keypad button:active{background:var(--card2)}
+.keypad button.util{font-size:.95rem;color:var(--dim)}
+.linkbtn{background:none;color:var(--teal);padding:10px;font-size:.92rem;margin-top:20px}
+#resetBox{max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px;text-align:left}
+#resetBox[hidden]{display:none}
+#resetBox p{font-size:.92rem;line-height:1.5}
+#resetBox .formbtns{margin-top:14px}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#app[hidden]{display:none}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;background:var(--teal);color:var(--teal-dark);font-weight:800;border-radius:999px;padding:15px 20px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+
+<!-- ================= PIN LOCK ================= -->
+<div id="lockScreen">
+  <div class="house" aria-hidden="true">🏠</div>
+  <h1>Home Budgets — FL &amp; NY</h1>
+  <p class="sub" id="lockMsg">Enter your PIN</p>
+  <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+  <div class="keypad" id="keypad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="clr" class="util">Clear</button><button data-k="0">0</button><button data-k="del" class="util">⌫</button>
+  </div>
+  <button class="linkbtn" id="forgotBtn">Forgot / reset PIN</button>
+  <div id="resetBox" hidden>
+    <p><b>Reset your PIN?</b></p>
+    <p style="margin-top:8px">⚠️ Resetting the PIN <b>also erases all budget data stored on this device</b> — every FL and NY expense and deposit. There is no way to recover it. This protects your budget: without it, anyone with the phone could bypass the PIN.</p>
+    <div class="formbtns">
+      <button class="ghost" id="resetCancel">Cancel</button>
+      <button class="danger" id="resetConfirm">Erase everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <div class="topbar">
+    <h1 class="grow">Home Budgets</h1>
+    <button class="lockbtn ghost" id="lockNowBtn">🔒 Lock</button>
+  </div>
+  <div class="toggle" role="tablist">
+    <button id="tabFL" class="on">🌴 Florida — FL</button>
+    <button id="tabNY">🗽 New York — NY</button>
+  </div>
+  <p class="acctline" id="acctLine"></p>
+
+  <main>
+    <section class="hero">
+      <div class="lbl">Deposit each month</div>
+      <div class="amt" id="heroAmt">$0.00</div>
+      <div style="margin-top:12px">
+        <div class="rowline"><span>Covers all bills, smoothed out</span><b id="heroBills"></b></div>
+        <div class="rowline"><span id="heroCushionLbl">Cushion</span><b id="heroCushion"></b></div>
+        <div class="rowline"><span>Total for the year</span><b id="heroYear"></b></div>
+        <div class="rowline"><span>Deposits coming in</span><b id="heroDepIn"></b></div>
+        <div class="rowline"><span id="heroCoverLbl">Still needed</span><b id="heroCover"></b></div>
+        <div class="rowline"><span>One-time deposits (refunds etc.)</span><b id="heroOneTime"></b></div>
+      </div>
+      <p class="hint">This total is calculated from the expenses below — tap an expense to change its amount and this updates by itself.</p>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Bills counted</div><div class="v" id="statBills">0</div></div>
+      <div class="stat"><div class="k">Per week</div><div class="v" id="statWeek">$0</div></div>
+      <div class="stat"><div class="k">Per paycheck*</div><div class="v" id="statPaycheck">$0</div></div>
+    </div>
+    <p class="foot-note">*Per paycheck if paid every 2 weeks (half the monthly deposit).</p>
+
+    <div class="btnrow">
+      <button id="settingsBtn">⚙️ Cushion &amp; account</button>
+      <button id="outlookBtn">📅 Month-by-month</button>
+    </div>
+
+    <section class="card" id="outlookCard" hidden>
+      <div class="secthead"><h2 style="margin:0">Month-by-month outlook</h2></div>
+      <p class="dim small" style="margin:6px 0 8px">What actually goes out each month (yearly bills land in their due month).</p>
+      <div id="outlookList"></div>
+    </section>
+
+    <section class="card">
+      <div class="secthead"><h2 style="margin:0">Coming up next</h2></div>
+      <div id="nextList"></div>
+    </section>
+
+    <h2>Deposits</h2>
+    <section class="card" style="margin-top:0">
+      <div id="depositGroups"></div>
+      <button class="addbtn primary" id="addDepositBtn">+ Add deposit</button>
+    </section>
+
+    <h2>Expenses</h2>
+    <div class="chips" id="catChips"></div>
+    <section class="card" style="margin-top:0">
+      <div id="expenseList"></div>
+      <button class="addbtn primary" id="addExpenseBtn">+ Add expense</button>
+    </section>
+  </main>
+</div>
+
+<!-- ================= EXPENSE FORM ================= -->
+<div class="sheet" id="expenseSheet" hidden>
+  <div class="box">
+    <h3 id="expFormTitle">Add expense</h3>
+    <label>Name</label><input id="ef-name" type="text" placeholder="e.g. Mortgage">
+    <div class="grid2">
+      <div><label>Amount ($)</label><input id="ef-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <div><label>How often</label><select id="ef-freq">
+        <option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option>
+        <option value="monthly" selected>Monthly</option><option value="bimonthly">Every 2 months</option>
+        <option value="quarterly">Quarterly</option><option value="semiannual">Twice a year</option>
+        <option value="yearly">Yearly</option></select></div>
+    </div>
+    <label>Category</label><select id="ef-cat">
+      <option>Housing</option><option>Utilities</option><option>Taxes &amp; Fees</option>
+      <option>Maintenance</option><option>Insurance</option><option>Other</option></select>
+    <div class="grid2">
+      <div><label>Due day (optional)</label><input id="ef-day" type="number" min="1" max="31" placeholder="1–31"></div>
+      <div><label>Due month (yearly bills)</label><select id="ef-month">
+        <option value="">—</option><option value="1">January</option><option value="2">February</option>
+        <option value="3">March</option><option value="4">April</option><option value="5">May</option>
+        <option value="6">June</option><option value="7">July</option><option value="8">August</option>
+        <option value="9">September</option><option value="10">October</option><option value="11">November</option>
+        <option value="12">December</option></select></div>
+    </div>
+    <label>Notes (optional)</label><input id="ef-notes" type="text">
+    <div class="formbtns"><button class="ghost" id="expCancel">Cancel</button><button class="primary" id="expSave">Save</button></div>
+  </div>
+</div>
+
+<!-- ================= DEPOSIT FORM ================= -->
+<div class="sheet" id="depositSheet" hidden>
+  <div class="box">
+    <h3 id="depFormTitle">Add deposit</h3>
+    <label>Name</label><input id="df-name" type="text" placeholder="e.g. Paycheck auto deposit">
+    <div class="grid2">
+      <div><label>Amount ($)</label><input id="df-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <div><label>How often</label><select id="df-freq">
+        <option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option>
+        <option value="monthly" selected>Monthly</option><option value="bimonthly">Every 2 months</option>
+        <option value="quarterly">Quarterly</option><option value="semiannual">Twice a year</option>
+        <option value="yearly">Yearly</option><option value="one_time">One-time</option></select></div>
+    </div>
+    <label>Type</label><select id="df-type">
+      <option value="auto_deposit">Auto deposit</option><option value="other">Other (refund etc.)</option></select>
+    <label>Date (one-time deposits)</label><input id="df-date" type="date">
+    <label>Notes (optional)</label><input id="df-notes" type="text">
+    <div class="formbtns"><button class="ghost" id="depCancel">Cancel</button><button class="primary" id="depSave">Save</button></div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS FORM ================= -->
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="box">
+    <h3>Cushion &amp; account</h3>
+    <label>Safety cushion (%)</label><input id="sf-cushion" type="number" inputmode="decimal" min="0" max="50" step="0.5">
+    <label>Account name</label><input id="sf-account" type="text">
+    <div class="formbtns"><button class="ghost" id="setCancel">Cancel</button><button class="primary" id="setSave">Save settings</button></div>
+    <div class="formbtns"><button class="ghost" id="changePinBtn">Reset PIN &amp; erase data…</button></div>
+    <p class="dim small" style="margin-top:10px">Resetting the PIN erases all budget data on this device (see the lock screen warning).</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= storage ================= */
+var DATA_KEY = 'homeBudgetsFLNY.v1';
+var PIN_KEY  = 'homeBudgetsFLNY.pin.v1';
+
+function seedData(){
+  return {
+    current: 'FL',
+    homes: {
+      FL: {
+        settings: { cushion: 2, accountLabel: 'Florida home account' },
+        expenses: [
+          {id:'fl-mortgage', name:'Mortgage', amount:5500, frequency:'monthly', category:'Housing', dueDay:1, dueMonth:null, notes:'Includes $113.75 extra principal/Account #0181001544', isActive:true},
+          {id:'fl-insurance', name:'Homeowners Insurance', amount:1685, frequency:'yearly', category:'Other', dueDay:null, dueMonth:null, notes:'', isActive:true},
+          {id:'fl-taxes', name:'Property Taxes', amount:11700, frequency:'yearly', category:'Taxes & Fees', dueDay:30, dueMonth:11, notes:'', isActive:true},
+          {id:'fl-lawn', name:'Lawn Care (Cutting)', amount:125, frequency:'monthly', category:'Maintenance', dueDay:null, dueMonth:null, notes:'', isActive:true},
+          {id:'fl-weed', name:'Lawn Weed Control', amount:134, frequency:'monthly', category:'Maintenance', dueDay:null, dueMonth:null, notes:'Problem Solved Pest Control 941-347-7292', isActive:true},
+          {id:'fl-pool', name:'Patriot Pool', amount:130, frequency:'monthly', category:'Maintenance', dueDay:1, dueMonth:null, notes:'941-662-9795', isActive:true},
+          {id:'fl-fpl', name:'Florida Power & Light', amount:220, frequency:'monthly', category:'Other', dueDay:20, dueMonth:null, notes:'', isActive:true},
+          {id:'fl-water', name:'Charlotte County Utilities (Water)', amount:80, frequency:'monthly', category:'Utilities', dueDay:14, dueMonth:null, notes:'', isActive:true},
+          {id:'fl-wifi', name:'Blue Stream (Wifi)', amount:90, frequency:'monthly', category:'Utilities', dueDay:null, dueMonth:null, notes:'', isActive:true}
+        ],
+        deposits: [
+          {id:'fl-dep-paycheck', name:'Paycheck auto deposit', amount:1406.31, frequency:'weekly', depositType:'auto_deposit', depositDate:null, notes:'Auto deposit from paycheck', isActive:true},
+          {id:'fl-dep-jim', name:"Jim's Gusto Pay", amount:465, frequency:'weekly', depositType:'auto_deposit', depositDate:null, notes:'', isActive:true},
+          {id:'fl-dep-refund', name:'Refund TFCU', amount:2108.98, frequency:'one_time', depositType:'other', depositDate:'2026-12-06', notes:'Refund from Jeep (Overpayment on Jeep)', isActive:true}
+        ]
+      },
+      NY: {
+        settings: { cushion: 5, accountLabel: 'New York home account' },
+        expenses: [],
+        deposits: []
+      }
+    }
+  };
+}
+
+var state;
+function loadState(){
+  var raw = null;
+  try { raw = localStorage.getItem(DATA_KEY); } catch(e){}
+  if (raw === null || raw === undefined) {
+    /* FIRST RUN ONLY: seed. After this the key always exists (even if the
+       user deletes every row), so the seed can never overwrite their edits. */
+    state = seedData();
+    saveState();
+  } else {
+    try { state = JSON.parse(raw); }
+    catch(e){ state = seedData(); }
+    if (!state.homes || !state.homes.FL || !state.homes.NY) state = seedData();
+  }
+}
+function saveState(){ try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch(e){} }
+function home(){ return state.homes[state.current]; }
+function uid(){ return 'x' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+
+/* ================= PIN (hash only, never the PIN itself) ================= */
+function fnvHash(str){ /* fallback only, used when crypto.subtle is unavailable */
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (var i=0;i<str.length;i++){ h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193) >>> 0; h2 = (Math.imul(h2, 31) + str.charCodeAt(i)) >>> 0; }
+  return 'fnv:' + h1.toString(16) + '.' + h2.toString(16);
+}
+function hashPin(pin){
+  var salted = 'homebudgets:' + pin;
+  if (window.crypto && crypto.subtle && window.isSecureContext) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted)).then(function(buf){
+      return 'sha256:' + Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    }).catch(function(){ return fnvHash(salted); });
+  }
+  return Promise.resolve(fnvHash(salted));
+}
+function getStoredPinHash(){ try { return localStorage.getItem(PIN_KEY); } catch(e){ return null; } }
+function setStoredPinHash(h){ try { localStorage.setItem(PIN_KEY, h); } catch(e){} }
+function eraseEverything(){
+  try { localStorage.removeItem(DATA_KEY); localStorage.removeItem(PIN_KEY); } catch(e){}
+  location.reload();
+}
+
+/* Lock state lives ONLY in this variable: nothing is persisted, so every
+   cold open / reload of the app starts locked. */
+var unlocked = false;
+var pinEntry = '', pinMode = 'enter', pinFirst = '';
+var lockMsg = document.getElementById('lockMsg');
+function setLockMsg(t, isErr){ lockMsg.textContent = t; lockMsg.className = 'sub' + (isErr ? ' err' : ''); }
+function drawDots(){
+  var dots = document.getElementById('pinDots').children;
+  for (var i=0;i<4;i++) dots[i].className = i < pinEntry.length ? 'filled' : '';
+}
+function startLock(){
+  unlocked = false; pinEntry = ''; pinFirst = '';
+  document.getElementById('app').hidden = true;
+  document.getElementById('lockScreen').hidden = false;
+  document.getElementById('resetBox').hidden = true;
+  pinMode = getStoredPinHash() ? 'enter' : 'setup1';
+  setLockMsg(pinMode === 'enter' ? 'Enter your PIN' : 'Create a 4-digit PIN for this app');
+  drawDots();
+}
+function tryFinishPin(){
+  if (pinEntry.length < 4) return;
+  var pin = pinEntry; pinEntry = ''; drawDots();
+  if (pinMode === 'setup1') {
+    pinFirst = pin; pinMode = 'setup2';
+    setLockMsg('Enter that PIN again to confirm it');
+  } else if (pinMode === 'setup2') {
+    if (pin === pinFirst) {
+      hashPin(pin).then(function(h){ setStoredPinHash(h); unlockApp(); });
+    } else {
+      pinFirst = ''; pinMode = 'setup1';
+      shake(); setLockMsg('Those did not match — create a 4-digit PIN', true);
+    }
+  } else {
+    hashPin(pin).then(function(h){
+      if (h === getStoredPinHash()) unlockApp();
+      else { shake(); setLockMsg('Wrong PIN — try again', true); }
+    });
+  }
+}
+function shake(){ var d = document.getElementById('pinDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+function unlockApp(){
+  unlocked = true;
+  document.getElementById('lockScreen').hidden = true;
+  document.getElementById('app').hidden = false;
+  render();
+}
+document.getElementById('keypad').addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if (!b) return;
+  var k = b.getAttribute('data-k');
+  if (k === 'clr') pinEntry = '';
+  else if (k === 'del') pinEntry = pinEntry.slice(0,-1);
+  else if (pinEntry.length < 4) pinEntry += k;
+  drawDots();
+  if (pinEntry.length === 4) setTimeout(tryFinishPin, 120);
+});
+document.getElementById('forgotBtn').addEventListener('click', function(){
+  var box = document.getElementById('resetBox'); box.hidden = !box.hidden;
+});
+document.getElementById('resetCancel').addEventListener('click', function(){ document.getElementById('resetBox').hidden = true; });
+document.getElementById('resetConfirm').addEventListener('click', eraseEverything);
+document.getElementById('lockNowBtn').addEventListener('click', startLock);
+
+/* ================= money math ================= */
+var FACTOR = { weekly:52/12, biweekly:26/12, monthly:1, bimonthly:1/2, quarterly:1/3, semiannual:1/6, yearly:1/12, one_time:0 };
+var FREQ_LABEL = { weekly:'Weekly', biweekly:'Every 2 weeks', monthly:'Monthly', bimonthly:'Every 2 months', quarterly:'Quarterly', semiannual:'Twice a year', yearly:'Yearly', one_time:'One-time' };
+function monthlyOf(it){ return it.isActive ? it.amount * (FACTOR[it.frequency] || 0) : 0; }
+function fmt(n){ return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function totals(){
+  var h = home();
+  var bills = h.expenses.reduce(function(s,e){ return s + monthlyOf(e); }, 0);
+  var cushionAmt = bills * h.settings.cushion / 100;
+  var need = bills + cushionAmt;
+  var depIn = h.deposits.reduce(function(s,d){ return s + monthlyOf(d); }, 0);
+  var oneTime = h.deposits.reduce(function(s,d){ return s + (d.isActive && d.frequency === 'one_time' ? d.amount : 0); }, 0);
+  var billCount = h.expenses.filter(function(e){ return e.isActive; }).length;
+  return { bills:bills, cushionAmt:cushionAmt, need:need, depIn:depIn, oneTime:oneTime, billCount:billCount };
+}
+
+/* ================= rendering ================= */
+var catFilter = 'All';
+function render(){
+  var h = home(), t = totals();
+  document.getElementById('tabFL').className = state.current === 'FL' ? 'on' : '';
+  document.getElementById('tabNY').className = state.current === 'NY' ? 'on' : '';
+  document.getElementById('acctLine').textContent = h.settings.accountLabel + ' • Cushion ' + h.settings.cushion + '%';
+  document.getElementById('heroAmt').textContent = fmt(t.need);
+  document.getElementById('heroBills').textContent = fmt(t.bills) + '/mo';
+  document.getElementById('heroCushionLbl').textContent = 'Cushion (' + h.settings.cushion + '%)';
+  document.getElementById('heroCushion').textContent = '+ ' + fmt(t.cushionAmt) + '/mo';
+  document.getElementById('heroYear').textContent = fmt(t.need * 12);
+  document.getElementById('heroDepIn').textContent = '− ' + fmt(t.depIn) + '/mo';
+  var diff = t.depIn - t.need;
+  document.getElementById('heroCoverLbl').textContent = diff >= 0 ? 'Covered by deposits' : 'Still needed';
+  document.getElementById('heroCover').textContent = diff >= 0
+    ? '✓ + ' + fmt(diff) + ' extra'
+    : fmt(-diff) + '/mo  (' + fmt(-diff * 3) + '/qtr)';
+  document.getElementById('heroOneTime').textContent = fmt(t.oneTime);
+  document.getElementById('statBills').textContent = t.billCount;
+  var needR = Math.round(t.need * 100) / 100; /* match the hero's rounded total, as the original app does */
+  document.getElementById('statWeek').textContent = fmt(needR * 12 / 52);
+  document.getElementById('statPaycheck').textContent = fmt(needR / 2);
+  renderNext(); renderDeposits(); renderExpenses(); renderOutlook();
+}
+
+function nextDue(it){
+  if (!it.isActive || it.frequency === 'weekly' || it.frequency === 'biweekly' || it.frequency === 'one_time') return null;
+  var now = new Date(); now.setHours(0,0,0,0);
+  var day = Math.min(it.dueDay || 1, 28);
+  var cand;
+  if (it.dueMonth) {
+    cand = new Date(now.getFullYear(), it.dueMonth - 1, day);
+    if (cand < now) {
+      var step = it.frequency === 'yearly' ? 12 : it.frequency === 'semiannual' ? 6 : it.frequency === 'quarterly' ? 3 : it.frequency === 'bimonthly' ? 2 : 1;
+      cand = new Date(now.getFullYear(), it.dueMonth - 1 + step, day);
+      while (cand < now) cand = new Date(cand.getFullYear(), cand.getMonth() + step, day);
+    }
+  } else {
+    cand = new Date(now.getFullYear(), now.getMonth(), day);
+    if (cand < now) cand = new Date(now.getFullYear(), now.getMonth() + 1, day);
+  }
+  return cand;
+}
+function renderNext(){
+  var list = home().expenses.map(function(e){ return {e:e, d:nextDue(e)}; })
+    .filter(function(x){ return x.d; })
+    .sort(function(a,b){ return a.d - b.d; }).slice(0,6);
+  var el = document.getElementById('nextList');
+  if (!list.length) { el.innerHTML = '<p class="dim small" style="padding-top:8px">No dated bills yet — add a due day to an expense and it will show here.</p>'; return; }
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  el.innerHTML = list.map(function(x){
+    return '<div class="item"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="nm">' + esc(x.e.name) + '</div>' +
+      '<div class="meta">' + MON[x.d.getMonth()] + ' ' + x.d.getDate() + ' • ' + esc(x.e.category) + '</div></div>' +
+      '<div class="amt">' + fmt(x.e.amount) + '</div></div></div>';
+  }).join('');
+}
+
+function itemActs(kind, it){
+  return '<div class="acts">' +
+    '<button data-act="edit" data-kind="' + kind + '" data-id="' + it.id + '">✎ Edit</button>' +
+    '<button data-act="toggle" data-kind="' + kind + '" data-id="' + it.id + '">' + (it.isActive ? 'Pause' : 'Resume') + '</button>' +
+    '<button data-act="del" data-kind="' + kind + '" data-id="' + it.id + '">Delete</button></div>';
+}
+function renderDeposits(){
+  var groups = [ ['auto_deposit','Auto deposits'], ['other','Other'] ];
+  var h = home();
+  document.getElementById('depositGroups').innerHTML = groups.map(function(g){
+    var rows = h.deposits.filter(function(d){ return d.depositType === g[0]; });
+    var tot = rows.reduce(function(s,d){ return s + monthlyOf(d); }, 0);
+    var oneT = rows.reduce(function(s,d){ return s + (d.isActive && d.frequency === 'one_time' ? d.amount : 0); }, 0);
+    var head = '<div class="secthead" style="margin-top:10px"><h3>' + g[1] + '</h3><span class="tot">' +
+      (oneT ? fmt(oneT) + ' one-time' : fmt(tot) + '/mo') + '</span></div>';
+    if (!rows.length) return head + '<p class="dim small">None yet.</p>';
+    return head + rows.map(function(d){
+      return '<div class="item' + (d.isActive ? '' : ' paused') + '"><div style="display:flex;justify-content:space-between;gap:12px"><div>' +
+        '<button class="nm" data-act="edit" data-kind="deposit" data-id="' + d.id + '">' + esc(d.name) + ' <span class="dim" style="font-size:.78rem">✎ edit</span></button>' +
+        '<div class="meta">' + FREQ_LABEL[d.frequency] + (d.depositDate ? ' • ' + esc(d.depositDate) : '') + (d.isActive ? '' : ' • Paused') + (d.notes ? ' • ' + esc(d.notes) : '') + '</div></div>' +
+        '<div class="amt">' + fmt(d.amount) + '<span class="per">' + (d.frequency === 'one_time' ? 'one-time' : fmt(monthlyOf(d)) + '/mo') + '</span></div></div>' +
+        itemActs('deposit', d) + '</div>';
+    }).join('');
+  }).join('');
+}
+function renderExpenses(){
+  var h = home();
+  var cats = ['All'].concat(h.expenses.reduce(function(a,e){ if (a.indexOf(e.category) < 0) a.push(e.category); return a; }, []));
+  if (cats.indexOf(catFilter) < 0) catFilter = 'All';
+  document.getElementById('catChips').innerHTML = cats.map(function(c){
+    return '<button class="pill' + (c === catFilter ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+  }).join('');
+  var rows = h.expenses.filter(function(e){ return catFilter === 'All' || e.category === catFilter; });
+  var el = document.getElementById('expenseList');
+  if (!rows.length) { el.innerHTML = '<p class="dim small" style="padding-top:8px">No expenses here yet — tap “+ Add expense” to add the first bill.</p>'; return; }
+  el.innerHTML = rows.map(function(e){
+    return '<div class="item' + (e.isActive ? '' : ' paused') + '"><div style="display:flex;justify-content:space-between;gap:12px"><div>' +
+      '<button class="nm" data-act="edit" data-kind="expense" data-id="' + e.id + '">' + esc(e.name) + ' <span class="dim" style="font-size:.78rem">✎ edit</span></button>' +
+      '<div class="meta">' + esc(e.category) + ' • ' + FREQ_LABEL[e.frequency] + (e.isActive ? '' : ' • Paused') + (e.notes ? ' • ' + esc(e.notes) : '') + '</div></div>' +
+      '<div class="amt">' + fmt(monthlyOf(e)) + '/mo<span class="per">' + fmt(e.amount) + ' ' + FREQ_LABEL[e.frequency].toLowerCase() + '</span></div></div>' +
+      itemActs('expense', e) + '</div>';
+  }).join('');
+}
+function amountInMonth(it, idx){ /* idx = year*12+month */
+  if (!it.isActive) return 0;
+  switch (it.frequency) {
+    case 'weekly': return it.amount * 52 / 12;
+    case 'biweekly': return it.amount * 26 / 12;
+    case 'monthly': return it.amount;
+    case 'bimonthly': return (idx % 2 === ((it.dueMonth || 1) - 1) % 2) ? it.amount : 0;
+    case 'quarterly': return (idx % 3 === ((it.dueMonth || 1) - 1) % 3) ? it.amount : 0;
+    case 'semiannual': return (idx % 6 === ((it.dueMonth || 1) - 1) % 6) ? it.amount : 0;
+    case 'yearly': return ((idx % 12) === ((it.dueMonth || 1) - 1)) ? it.amount : 0;
+    default: return 0;
+  }
+}
+function renderOutlook(){
+  var card = document.getElementById('outlookCard');
+  if (card.hidden) return;
+  var now = new Date(), start = now.getFullYear() * 12 + now.getMonth();
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var months = [];
+  for (var i=0;i<12;i++){
+    var idx = start + i;
+    var tot = home().expenses.reduce(function(s,e){ return s + amountInMonth(e, idx); }, 0);
+    months.push({ label: MON[idx % 12], total: tot });
+  }
+  var max = Math.max.apply(null, months.map(function(m){ return m.total; }).concat([1]));
+  document.getElementById('outlookList').innerHTML = months.map(function(m){
+    return '<div class="obar"><span class="m">' + m.label + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.round(m.total / max * 100) + '%"></span></span><span class="a">' + fmt(m.total) + '</span></div>';
+  }).join('');
+}
+
+/* ================= list actions (edit / pause / delete / filter) ================= */
+document.addEventListener('click', function(ev){
+  var chip = ev.target.closest('[data-cat]');
+  if (chip) { catFilter = chip.getAttribute('data-cat'); renderExpenses(); return; }
+  var b = ev.target.closest('[data-act]'); if (!b) return;
+  var kind = b.getAttribute('data-kind'), id = b.getAttribute('data-id'), act = b.getAttribute('data-act');
+  var arr = kind === 'expense' ? home().expenses : home().deposits;
+  var it = arr.filter(function(x){ return x.id === id; })[0]; if (!it) return;
+  if (act === 'toggle') { it.isActive = !it.isActive; saveState(); render(); }
+  else if (act === 'del') {
+    if (confirm('Delete “' + it.name + '”? This cannot be undone.')) {
+      var i = arr.indexOf(it); arr.splice(i,1); saveState(); render();
+    }
+  }
+  else if (act === 'edit') { kind === 'expense' ? openExpenseForm(it) : openDepositForm(it); }
+});
+
+/* ================= toggle FL / NY ================= */
+document.getElementById('tabFL').addEventListener('click', function(){ state.current = 'FL'; catFilter = 'All'; saveState(); render(); });
+document.getElementById('tabNY').addEventListener('click', function(){ state.current = 'NY'; catFilter = 'All'; saveState(); render(); });
+document.getElementById('outlookBtn').addEventListener('click', function(){
+  var c = document.getElementById('outlookCard'); c.hidden = !c.hidden; renderOutlook();
+});
+
+/* ================= forms ================= */
+var editingExpenseId = null, editingDepositId = null;
+function show(id){ document.getElementById(id).hidden = false; }
+function hide(id){ document.getElementById(id).hidden = true; }
+function openExpenseForm(it){
+  editingExpenseId = it ? it.id : null;
+  document.getElementById('expFormTitle').textContent = it ? 'Edit expense' : 'Add expense';
+  document.getElementById('ef-name').value = it ? it.name : '';
+  document.getElementById('ef-amount').value = it ? it.amount : '';
+  document.getElementById('ef-freq').value = it ? it.frequency : 'monthly';
+  document.getElementById('ef-cat').value = it ? it.category : 'Other';
+  document.getElementById('ef-day').value = it && it.dueDay ? it.dueDay : '';
+  document.getElementById('ef-month').value = it && it.dueMonth ? it.dueMonth : '';
+  document.getElementById('ef-notes').value = it ? (it.notes || '') : '';
+  show('expenseSheet');
+}
+function openDepositForm(it){
+  editingDepositId = it ? it.id : null;
+  document.getElementById('depFormTitle').textContent = it ? 'Edit deposit' : 'Add deposit';
+  document.getElementById('df-name').value = it ? it.name : '';
+  document.getElementById('df-amount').value = it ? it.amount : '';
+  document.getElementById('df-freq').value = it ? it.frequency : 'monthly';
+  document.getElementById('df-type').value = it ? it.depositType : 'auto_deposit';
+  document.getElementById('df-date').value = it && it.depositDate ? it.depositDate : '';
+  document.getElementById('df-notes').value = it ? (it.notes || '') : '';
+  show('depositSheet');
+}
+document.getElementById('addExpenseBtn').addEventListener('click', function(){ openExpenseForm(null); });
+document.getElementById('addDepositBtn').addEventListener('click', function(){ openDepositForm(null); });
+document.getElementById('expCancel').addEventListener('click', function(){ hide('expenseSheet'); });
+document.getElementById('depCancel').addEventListener('click', function(){ hide('depositSheet'); });
+document.getElementById('expSave').addEventListener('click', function(){
+  var name = document.getElementById('ef-name').value.trim();
+  var amount = parseFloat(document.getElementById('ef-amount').value);
+  if (!name || !(amount > 0)) { alert('Please enter a name and an amount over $0.'); return; }
+  var rec = { name:name, amount:amount, frequency:document.getElementById('ef-freq').value,
+    category:document.getElementById('ef-cat').value,
+    dueDay: parseInt(document.getElementById('ef-day').value, 10) || null,
+    dueMonth: parseInt(document.getElementById('ef-month').value, 10) || null,
+    notes: document.getElementById('ef-notes').value.trim() };
+  if (editingExpenseId) {
+    var it = home().expenses.filter(function(x){ return x.id === editingExpenseId; })[0];
+    for (var k in rec) it[k] = rec[k];
+  } else { rec.id = uid(); rec.isActive = true; home().expenses.push(rec); }
+  saveState(); hide('expenseSheet'); render();
+});
+document.getElementById('depSave').addEventListener('click', function(){
+  var name = document.getElementById('df-name').value.trim();
+  var amount = parseFloat(document.getElementById('df-amount').value);
+  if (!name || !(amount > 0)) { alert('Please enter a name and an amount over $0.'); return; }
+  var rec = { name:name, amount:amount, frequency:document.getElementById('df-freq').value,
+    depositType:document.getElementById('df-type').value,
+    depositDate: document.getElementById('df-date').value || null,
+    notes: document.getElementById('df-notes').value.trim() };
+  if (editingDepositId) {
+    var it = home().deposits.filter(function(x){ return x.id === editingDepositId; })[0];
+    for (var k in rec) it[k] = rec[k];
+  } else { rec.id = uid(); rec.isActive = true; home().deposits.push(rec); }
+  saveState(); hide('depositSheet'); render();
+});
+document.getElementById('settingsBtn').addEventListener('click', function(){
+  document.getElementById('sf-cushion').value = home().settings.cushion;
+  document.getElementById('sf-account').value = home().settings.accountLabel;
+  show('settingsSheet');
+});
+document.getElementById('setCancel').addEventListener('click', function(){ hide('settingsSheet'); });
+document.getElementById('setSave').addEventListener('click', function(){
+  var c = parseFloat(document.getElementById('sf-cushion').value);
+  home().settings.cushion = isNaN(c) ? 0 : Math.min(50, Math.max(0, c));
+  home().settings.accountLabel = document.getElementById('sf-account').value.trim() || home().settings.accountLabel;
+  saveState(); hide('settingsSheet'); render();
+});
+document.getElementById('changePinBtn').addEventListener('click', function(){
+  hide('settingsSheet');
+  if (confirm('Reset the PIN? This ERASES all budget data on this device.')) eraseEverything();
+});
+
+/* ================= boot: data first, then the lock ================= */
+loadState();
+startLock();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
